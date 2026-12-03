@@ -23,3 +23,21 @@
 - Validate all inputs on both client and server using `zod`.
 - Keep database queries inside `/src/services/`—never call Prisma directly inside UI components.
 - Always use server-side session checks before executing mutations.
+
+
+# Strict Guardrails
+
+## Data Privacy & Security (Critical)
+- **Zero PII Exposure:** Never log student names, addresses, grades, or parent phone numbers to the console or error trackers.
+- **Authorization First:** Every Server Action and API route MUST verify the user's session and role before querying or mutating data. A Teacher must NEVER be able to query another teacher's unassigned class data.
+- **No Hardcoded Secrets:** Never write API keys, database URLs, or JWT secrets into source files. Always reference `process.env`.
+
+## Database & Destructive Actions
+- **No Destructive Commands:** Never run `prisma migrate reset`, `prisma db push --force-reset`, or `rm -rf` without explicit user confirmation.
+- **Soft Deletes Only:** Never permanently `DELETE` student, fee, or attendance records. Use an `isActive: boolean` or `deletedAt: DateTime?` flag for audit trails.
+- **Financial Precision:** Store all currency/fee amounts as integers (in cents/paise) or Prisma `Decimal`—never use floating-point numbers (`Float`).
+
+## Execution Discipline
+- Do not install new npm packages unless necessary; check `package.json` first.
+- Run `npm run typecheck` and `npm run lint` after completing any feature module.
+
